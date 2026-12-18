@@ -1,0 +1,8 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Si se añaden scripts para el servidor (Windows), que salgan siempre con CRLF,
+# tenga git la configuración que tenga.
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf

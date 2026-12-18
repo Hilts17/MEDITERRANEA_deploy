@@ -1,0 +1,24 @@
+# Lo que el script genera junto a él al ejecutarse en el servidor.
+# copias/ son volcados de las bases con datos de pacientes: no deben salir nunca del servidor.
+/logs/
+/copias/
+
+# Por si acaso: volcados, registros y configuración con contraseñas.
+*.sql
+*.sql.gz
+*.log
+*.lock
+.env
+.env.*
+
+# Claves SSH de despliegue (viven en %USERPROFILE%\.ssh del servidor, nunca aquí).
+deploy_*
+id_*
+*.pem
+*.key
+
+# Editores y sistema
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
