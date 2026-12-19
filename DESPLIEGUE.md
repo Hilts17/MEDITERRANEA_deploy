@@ -341,7 +341,7 @@ Un código **menor que 8** es correcto.
 
 ### 2.6 Pendiente antes de la ventana
 
-- [ ] **`stock`**: de quién es, su repositorio y su base de datos. Si usa la MariaDB de este XAMPP, su base va en el volcado (paso 3.1) y hay que instalarla en `C:\mediterranea\stock` como las otras dos.
+- [x] **`stock`**: de quién es, su repositorio y su base de datos. Si usa la MariaDB de este XAMPP, su base va en el volcado (paso 3.1) y hay que instalarla en `C:\mediterranea\stock` como las otras dos. **19/12: no tenía base en el servidor antiguo. Es una app nueva (`Hilts17/MEDITERRANEA_stock`): ver *Instalar `stock` (app nueva)*.**
 - [ ] **HTTPS**: si alguien entra por `https://`. Si no, comentar `Include conf/extra/httpd-ssl.conf` en el `httpd.conf` nuevo (paso 1.2).
 - [ ] `desplegar.cmd historias -Ensayo` y `desplegar.cmd intervenciones -Ensayo` llegan a *Qué va a entrar* sin errores (no tocan nada).
 - [ ] Copia de las dos `.env` antiguas fuera del servidor (paso 0.6).
@@ -516,14 +516,103 @@ Como en el paso 3.4. Y la comprobación de la `APP_KEY` del paso 3.5 **antes de 
 - [ ] Reinicio del servidor: los servicios arrancan solos y las dos apps responden.
 - [ ] Pruebas en el navegador desde un PC (paso 3.5), Ctrl+F5 la primera vez, y `/phpmyadmin` → 403.
 - [ ] Permisos de auditoría y papelera a los roles que correspondan (la migración no se los da a nadie).
-- [ ] **`stock`**: era una app Laravel 12 que no funcionaba con PHP 7.4 (error 500). Ya no se publica: preguntar de quién es e instalarla en `C:\mediterranea\stock` con el script si hace falta.
-- [ ] **HTTPS**: sigue activado en el Apache nuevo. Si nadie entra por `https://`, comentar `Include conf/extra/httpd-ssl.conf` y reiniciar Apache.
-- [ ] `C:\xampp\htdocs\historias\mediterranea_historias.sql` (2023): ya no se publica, pero tiene que salir del servidor o borrarse.
-- [ ] S8: buscar en `C:\xampp\htdocs\intervenciones\_laravel\storage\app` el CSV con las pacientes descifradas (`intervenciones_pacientes.csv`) y `_laravel\exportar_intervenciones.php`. Borrarlos si están.
-- [ ] `PATH` del sistema: cambiar `C:\xampp\php` por `C:\xampp84\php`, si está.
+- [ ] **`stock`**: era una app Laravel 12 que no funcionaba con PHP 7.4 (error 500). Ya no se publica: preguntar de quién es e instalarla en `C:\mediterranea\stock` con el script si hace falta. **19/12: es una app nueva de la clínica que hay que desplegar aquí. Pasos en *Instalar `stock` (app nueva)*.**
+- [x] **HTTPS**: sigue activado en el Apache nuevo. Si nadie entra por `https://`, comentar `Include conf/extra/httpd-ssl.conf` y reiniciar Apache. **19/12: nadie entra por `https://`. Pasa a *Mejoras para más adelante*.**
+- [x] `C:\xampp\htdocs\historias\mediterranea_historias.sql` (2023): ya no se publica, pero tiene que salir del servidor o borrarse. **Borrado el 19/12.** Era estructura y configuración (permisos, roles, ajustes, maestras) y 4 usuarios; ninguna paciente. En `C:\xampp\htdocs\historias\updates\` quedan seis `script*.sql` de 2024 y 2025, fuera del repositorio: solo `ALTER`, sin datos. Se van con `C:\xampp`.
+- [x] S8: buscar en `C:\xampp\htdocs\intervenciones\_laravel\storage\app` el CSV con las pacientes descifradas (`intervenciones_pacientes.csv`) y `_laravel\exportar_intervenciones.php`. Borrarlos si están. **19/12: estaban los dos (del 17/11/2026), solo en la carpeta antigua. Borrados.**
+- [x] `PATH` del sistema: cambiar `C:\xampp\php` por `C:\xampp84\php`, si está. **19/12: ya tenía `C:\xampp84\php` y ninguna otra ruta de XAMPP.**
 - [ ] Avisar al administrador: el firewall de Windows está desactivado y no hay copias automáticas de las bases.
 - [ ] Borrar `C:\migracion` cuando la clínica lleve unos días trabajando con normalidad (tiene datos de pacientes).
 - [ ] Borrar `C:\xampp` pasadas unas semanas sin problemas.
+
+### Mejoras para más adelante (todas las clínicas)
+
+Anotadas el 19/12/2026 para hacerlas igual en Ginecenter, Belladona y Mediterránea:
+
+- [ ] **HTTPS.** Hoy en las tres se entra solo por `http://`. Aquí el `httpd-ssl.conf` de XAMPP sigue activo en el 443, con el certificado de ejemplo, aunque nadie lo usa; en las otras dos está desactivado.
+- [ ] **Un usuario de base de datos para cada app**, en lugar de `root`: cada uno con permisos solo sobre su base, `DB_USERNAME`/`DB_PASSWORD` en cada `.env` y `config:cache` después. Aquí no hay paso preparado: usar el 3.4 del `DESPLIEGUE.md` de Belladona con los nombres de aquí.
+
+## Instalar `stock` (app nueva)
+
+Redactado el 19/12/2026. App de almacén de la clínica, hecha por Hilts17 del 10 al 17/12/2026 a partir de una copia de `GINECENTER_citas` sin la parte clínica: almacenes, categorías, proveedores, productos, lotes y movimientos (entradas, salidas, traspasos, ajustes y bajas), alertas de caducidad, lector de códigos de barras (DataMatrix, GS1-128, EAN-13), etiquetas, auditoría y papelera, y un importador del inventario inicial desde Excel.
+
+**Se instala desde cero.** No viene del servidor antiguo: `C:\xampp\htdocs\stock` es una copia que no llegó a funcionar con PHP 7.4 (error 500) y no tiene base de datos. No hay datos ni archivos que traer, y la `APP_KEY` es nueva.
+
+| | |
+|---|---|
+| Carpeta | `C:\mediterranea\stock` → `http://172.26.0.200/stock` |
+| Base de datos | `stock`, nueva y vacía (`utf8mb4_unicode_ci`, la de `config/database.php`) |
+| Repositorio | `Hilts17/MEDITERRANEA_stock`, rama `main`. Copia local en `C:\www\lenzz\mediterranea\mediterranea_stock` |
+| Laravel / PHP | 12 / `^8.2`. Funciona con el PHP 8.4 del XAMPP nuevo |
+
+### Antes de instalar
+
+- [ ] **`.htaccess` de la raíz, en el repositorio.** Es el de antes de la revisión: no tiene `Options -Indexes` ni las reglas que devuelven 404 para `.git`, `.env`, `*.sql`, `*.csv`… y para `storage/files` (S2 y S3; en historias e intervenciones, commit `d4eea0b`/`4a7ceba`). Como el script clona el repositorio con su `.git` dentro de la carpeta que publica Apache, **`/stock/.git/config` se podría descargar**. Hay que traer el de historias antes de instalar. El de `_laravel` deja pasar a `127.0.0.1`; el de historias no hace excepciones. **19/12: copiados en local los dos de historias, idénticos (pendiente de commit y push a `MEDITERRANEA_stock`).** Comprobado que no bloquean nada que use `stock`: no adjunta archivos a fichas, solo avatares (`storage/users`, públicos). Los tests de historias que los cubren (`CacheDelNavegadorTest`, `SubidaDeArchivosTest`) no se han traído: el segundo prueba también la validación de la subida (S2), que `stock` no tiene en `FilesController`; va con la revisión del código.
+- [ ] **Revisión del código.** No se ha revisado como historias e intervenciones. Viene de una copia de `GINECENTER_citas` del 10/12, pero por el `.htaccess` no lleva todas las correcciones de seguridad de Ginecenter: comprobar al menos sus S1 a S9 (Ginecenter, `REVISION.md`) y pasar los tests de la app en local. Visto el 19/12: a `FilesController` le falta la validación de la subida (S2 de Ginecenter: extensiones prohibidas y modelos permitidos). El `.htaccess` nuevo evita que un fichero subido se ejecute, pero no que se suba.
+- [ ] **Primer usuario: preguntar a Hilts17 cómo se crea.** Ni las migraciones ni `DatabaseSeeder` crean usuarios, y `DatosDePruebaSeeder` se niega a ejecutarse en producción. Sin un superadministrador nadie puede entrar, ni dar de alta a los demás, ni cargar el inventario (el importador pide un usuario).
+- [ ] **Excel del inventario inicial:** quién lo tiene y si está completo (hoja `Inventario`).
+- [ ] Hilts17 tiene que añadir la clave de despliegue en el repositorio (el script la genera y dice dónde), sin escritura, como en las otras dos.
+
+### Pasos en el servidor
+
+En PowerShell como administrador, con el usuario `Administrador`. La clínica puede seguir trabajando: no se para ninguna de las otras dos apps.
+
+1. **Crear la base vacía** (pide la contraseña de `root`):
+   ```powershell
+   & C:\xampp84\mysql\bin\mysql.exe -u root -p -h 127.0.0.1 -P 3306 -e "CREATE DATABASE stock CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+   ```
+2. **Instalar** con el script: clona el repositorio, instala las dependencias y crea el enlace `storage`. Carpeta `stock`, repositorio `Hilts17/MEDITERRANEA_stock`:
+   ```powershell
+   C:\mediterranea_despliegue\desplegar.cmd -Instalar
+   ```
+3. **Avatar por defecto.** El repositorio no trae `users\default.jpg` (en las otras dos vino de la instalación antigua):
+   ```powershell
+   Copy-Item C:\mediterranea\historias\_laravel\storage\app\public\users\default.jpg C:\mediterranea\stock\_laravel\storage\app\public\users\
+   ```
+4. **`.env`**: copiar `C:\mediterranea\stock\_laravel\.env.example` a `.env` y cambiar:
+   - `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=http://172.26.0.200/stock`.
+   - `LOG_CHANNEL=daily` (la plantilla trae `stack`).
+   - `DB_DATABASE=stock`, `DB_USERNAME=root` y `DB_PASSWORD` (la de `root`, como en las otras dos).
+   - `SESSION_PATH=/stock`. `SESSION_COOKIE=sesion_mediterranea_stock` ya es propia: no coincide con la de las otras dos.
+   - La `APP_KEY` se genera en el paso siguiente.
+5. **`APP_KEY` nueva**, en `C:\mediterranea\stock\_laravel`:
+   ```powershell
+   & C:\xampp84\php\php.exe artisan key:generate --force
+   ```
+   Después, guardar una copia de la `.env` fuera del servidor, como las otras (paso 0.6). **La `APP_KEY` no se cambia nunca más.**
+6. **Desplegar**: comprueba la `.env`, aplica las migraciones y rehace las cachés.
+   ```powershell
+   C:\mediterranea_despliegue\desplegar.cmd stock
+   ```
+   Tienen que salir pendientes **exactamente seis** migraciones, todas de creación de tablas:
+
+   | Migración | Qué hace |
+   |---|---|
+   | `2026_12_10_000001_create_tablas_base` | Usuarios, roles y permisos, ajustes, archivos, sesiones, auditoría y papelera |
+   | `2026_12_10_000002_create_tablas_catalogo` | Almacenes, categorías, proveedores y productos |
+   | `2026_12_16_000001_create_tablas_stock` | Lotes, existencias y movimientos |
+   | `2026_12_16_000002_anade_permisos_de_stock` | Permisos de stock |
+   | `2026_12_17_000001_create_tablas_codigos` | Códigos de producto y números de serie |
+   | `2026_12_17_000002_anade_permiso_de_etiquetas` | Permiso de imprimir etiquetas |
+
+7. **Datos iniciales**: permisos, roles (Administración, Responsable de almacén, Personal sanitario y Solo consulta), ajustes y los dos almacenes. Sin usuarios. En `C:\mediterranea\stock\_laravel`:
+   ```powershell
+   & C:\xampp84\php\php.exe artisan db:seed --force; & C:\xampp84\php\php.exe artisan cache:clear
+   ```
+   **No ejecutar `DatosDePruebaSeeder`**: crea usuarios y datos de prueba.
+8. **Primer usuario**: como diga Hilts17 (ver *Antes de instalar*). Tiene que ser superadministrador. Los demás usuarios y sus roles los da de alta la clínica desde la app.
+9. **Inventario inicial**: dejar el Excel fuera de `C:\mediterranea` y probar primero con `--simular`, que lo hace todo, enseña el informe y lo deshace:
+   ```powershell
+   & C:\xampp84\php\php.exe artisan stock:importar-inventario "C:\<carpeta>\<Excel>.xlsx" --usuario=<correo del primer usuario> --simular
+   ```
+   Si el informe está bien, repetirlo sin `--simular`. Después, borrar el Excel del servidor si no hace falta.
+10. **Comprobaciones**, desde un PC:
+    - Entrar en `http://172.26.0.200/stock` con el primer usuario.
+    - Con `stock` abierta, entrar en historias e intervenciones en el mismo navegador: no se cierra ninguna sesión ni sale el error 419.
+    - `/stock/.git/config` → 404 y `/stock/_laravel/.env` → 403.
+    - Revisar `_laravel\storage\logs\laravel-AAAA-MM-DD.log`.
+
+`C:\xampp\htdocs\stock` se queda como está y se borra con `C:\xampp`.
 
 ## Vuelta atrás
 
