@@ -212,6 +212,8 @@ En local (desde el 16/12): `http://mediterranea.historias.com` y `http://mediter
 
 ## 6. Despliegue
 
+**Desplegado el 19/12/2026** en el servidor de la clínica (Windows Server 2022, XAMPP 8.4.28): procedimiento y estado en `DESPLIEGUE.md`. S10 comprobado: en `storage\app` no hay más carpeta que `public`. S8 sigue por mirar: los ficheros sueltos de `storage\app` y `exportar_intervenciones.php` en la carpeta antigua.
+
 Pasos para pasar de Laravel 5.5 a 12. No se ha visto el servidor: lo marcado con ❓ hay que confirmarlo allí.
 
 **Antes**
@@ -243,7 +245,7 @@ Pasos para pasar de Laravel 5.5 a 12. No se ha visto el servidor: lo marcado con
 **Comprobaciones en el servidor**
 
 - S8 (I): buscar `_laravel\storage\app\intervenciones_pacientes.csv` y copias suyas. Tiene los datos de las pacientes sin cifrar: si nadie lo necesita, borrarlo. Comprobar también que `_laravel\exportar_intervenciones.php` ya no está.
-- Copias de seguridad: comprobar en el Programador de tareas de Windows que ninguna tarea llama a `artisan backup:run`; ese comando ya no existe.
+- Copias de seguridad: comprobar en el Programador de tareas de Windows que ninguna tarea llama a `artisan backup:run`; ese comando ya no existe. **Comprobado el 18/12: no hay ninguna tarea que use XAMPP, PHP, MySQL ni `artisan`.** Tampoco hay, por tanto, copias automáticas de las bases: avisar al administrador.
 - S10 (H): buscar `_laravel\storage\app\migraciones\PACIENTES.xlsx`, y en I la carpeta `_laravel\storage\app\migracion`, por el mismo motivo.
 - `/.git/config`, `/poblaciones.csv` y `/storage/files/` dan 404, y `/_laravel/.env`, 403.
 - Entrar en las dos apps a la vez en el mismo navegador: no se cierra la sesión de ninguna.

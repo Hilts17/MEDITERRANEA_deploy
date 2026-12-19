@@ -2,7 +2,22 @@
 
 Fecha: 17/12/2026. Procedimiento para pasar las dos aplicaciones de MEDITERRÁNEA (historias e intervenciones) del XAMPP antiguo a **XAMPP 8.4.28** (PHP 8.4.28, MariaDB 10.11.19, Apache 2.4.71). Sale del de Belladona (`BELLADONA_deploy/DESPLIEGUE.md`, desplegado el 12/12/2026), que a su vez venía del de Ginecenter (04/12/2026).
 
-**Estado:** fase 1 **hecha el 18/12/2026** (XAMPP 8.4.28 en `C:\xampp84`, configurado y sin arrancar). Fase 0 en parte. Las fases siguientes (código, ventana de pruebas y día del cambio) se escriben cuando se tengan los datos de la fase 0. Los valores marcados con ❓ dependen de ella.
+**Estado: desplegado el 19/12/2026** (sábado por la mañana), directamente con los datos reales, sin ventana de pruebas aparte: el orden fue el de la tabla de abajo. Volcado `C:\migracion\final.sql` (32,8 MB, 09:23), migraciones aplicadas con el script (historias 09:30, intervenciones 09:31), `APP_KEY` comprobada (6.727 nombres legibles, 0 ilegibles), comprobaciones de seguridad bien y sin errores en los registros. Servicios de Windows `Apache2.4` y `mysql` apuntando a `C:\xampp84`, en *Auto*.
+
+| # | Paso | Guía |
+|---|---|---|
+| 1 | Parar Apache antiguo | 3.1.1 |
+| 2 | Copiar los archivos subidos | 2.3 |
+| 3 | Volcado de `historias` e `intervenciones` con la MySQL antigua en marcha (no hay más bases: `stock` no tiene ninguna aquí) | 3.1.3 |
+| 4 | Parar MySQL antigua | 3.1.4 |
+| 5 | MySQL nueva desde el panel y contraseña de `root` (la misma que la antigua) | 3.2 |
+| 6 | Cargar el volcado: 39 y 44 tablas, recuentos idénticos a la antigua | 3.3 |
+| 7 | Mantenimiento en las dos apps y Apache nuevo (503) | 4.2.1 |
+| 8 | Desplegar con el script: las dos migraciones de 2026 en cada app | 3.4 |
+| 9 | `APP_KEY` y pruebas | 3.5 |
+| 10 | Quitar los servicios antiguos e instalar los nuevos desde el panel | 4.4 |
+
+**Pendiente:** el reinicio de comprobación del paso 4.4, las pruebas en el navegador desde un PC, lo del apartado *Después del cambio* y `stock` (sigue en `C:\xampp\htdocs\stock`, que ya no publica nadie).
 
 ## Lo aprendido en Ginecenter y Belladona
 
@@ -27,14 +42,15 @@ Comprobado en el servidor el 18/12/2026, salvo lo marcado con ❓.
 | XAMPP antiguo | `C:\xampp`: PHP 7.4.1, MariaDB 10.4.11, Laravel 5.5. Servicios de Windows **`Apache2.4`** y **`mysql`**, automáticos y en marcha |
 | Apache antiguo | `Listen 80` y HTTPS en el **443** (`httpd-ssl.conf` incluido). `DocumentRoot` `C:/xampp/htdocs`. ❓ Si alguien entra por `https://` |
 | MariaDB antigua | Puerto **3306**, datos en `C:/xampp/mysql/data`. **Sin `bind-address`: escucha también desde la red.** ❓ Si el firewall lo deja llegar |
-| Apps antiguas | `C:\xampp\htdocs\historias` e `intervenciones` (`http://<IP>/historias` y `/intervenciones`). **No son clones de git** |
+| Apps antiguas | `C:\xampp\htdocs\historias` e `intervenciones` (`http://172.26.0.200/historias` y `/intervenciones`). **No son clones de git** |
 | Otra app: `stock` | `C:\xampp\htdocs\stock`, **Laravel 12 (PHP ^8.2)**, modificada el 17/12/2026. Con PHP 7.4 da error 500. Tiene que pasar al XAMPP nuevo. ❓ De quién es, repositorio y base de datos |
 | Volcado publicado | `htdocs\historias\mediterranea_historias.sql` (87 KB, 17/05/2023) **se descarga por la web (200)**. Sacarlo de `htdocs` |
 | Bases de datos | `historias` (volcado de 4 MB) e `intervenciones` (32 MB) |
-| Archivos subidos | intervenciones, unos 5.833 archivos, **no están en Git**. ❓ Tamaño |
+| Archivos subidos | `storage\app`: intervenciones, 5.837 ficheros y 299 MB; historias, 3 ficheros (casi vacío). **No están en Git** |
+| Tareas programadas | **Ninguna** usa XAMPP, PHP, MySQL ni `artisan` (18/12). Tampoco hay copias automáticas de las bases |
 | Firewall de Windows | **Desactivado en los tres perfiles** (dominio, privado y público): hoy se llega desde la red a todo, también a la MariaDB antigua (3306). **Lo gestiona el administrador; no se toca** |
 | Visual C++ x64 | 14.44, ya instalado |
-| Por comprobar | ❓ Tareas programadas, `.env`, salida a GitHub y Packagist, git y Composer (pasos 0.5 a 0.10) |
+| Por comprobar | ❓ Copia de las `.env` fuera del servidor (paso 0.6) y si se tocó código en el servidor (paso 0.9) |
 
 ## Resumen
 
@@ -298,12 +314,227 @@ Comprobado el 18/12: el servidor sale a GitHub y a Packagist (`github.com`, `ssh
 2. Limitar esa carpeta a los administradores.
 3. Instalar y desplegar siempre con el mismo usuario de Windows (`Administrador`).
 
-## Fases siguientes (por escribir)
+### 2.2 Instalar las apps
 
-Se escriben con los datos de la fase 0, partiendo de las fases 2 a 4 de Belladona:
+**Hecho el 19/12** con `desplegar.cmd -Instalar`: `historias` (`Hilts17/MEDITERRANEA_historias`) e `intervenciones` (`Hilts17/MEDITERRANEA_intervenciones`), en `C:\mediterranea`. Claves de despliegue en `C:\Users\Administrador\.ssh\deploy_<carpeta>`, añadidas por Hilts17 en *Deploy keys*, sin escritura.
 
-- **Código:** git y Composer, script de despliegue, clones en `C:\mediterranea\<carpeta>`, archivos subidos (sin `migraciones` ni `migracion`, S10), enlace `storage` y `.env`.
-- **Ventana de pruebas y día del cambio:** volcado, contraseña de `root`, migraciones (**dos**: `auditoria_y_papelera` y `quita_permiso_migraciones`), `cache:clear`, `config:cache`, comprobar la `APP_KEY` abriendo una paciente antigua, pruebas y servicios de Windows.
-- **Vuelta atrás.**
+### 2.5 `.env` de cada app
 
-Los pasos de la sección 6 de `REVISION.md` se incorporan aquí.
+**Hecho el 19/12**, a partir de `.env.example` y de la `.env` antigua (`C:\xampp\htdocs\<app>\_laravel\.env`):
+
+- De la antigua: `APP_KEY` (comprobado que es idéntica), `APP_URL` (`http://172.26.0.200/<app>`), `DB_USERNAME=root` y `DB_PASSWORD` (la contraseña de `root` actual: **la MariaDB nueva tiene que tener la misma**).
+- De la plantilla: `APP_ENV=production`, `APP_DEBUG=false`, `DB_HOST=127.0.0.1`, `SESSION_COOKIE` propia de cada app, `LOG_CHANNEL=daily`.
+- `SESSION_PATH=/historias` y `/intervenciones`.
+- Sin `MAIL_*`: las antiguas tenían los valores de ejemplo (`mailtrap`), las apps no envían correo.
+
+### 2.3 Archivos subidos
+
+**Hecho el 19/12** con `robocopy` (código 1 en las dos): historias, 1 fichero; intervenciones, 5.834. Los mismos en origen y destino. En el `storage\app` antiguo solo hay la carpeta `public`: no hay `migraciones` ni `migracion` (S10). Enlace `storage` (*junction*) y `users\default.jpg` presentes en las dos.
+
+En la ventana y el día del cambio se repite y solo copia lo nuevo. En PowerShell:
+
+```powershell
+foreach ($a in 'historias','intervenciones') { robocopy "C:\xampp\htdocs\$a\_laravel\storage\app\public" "C:\mediterranea\$a\_laravel\storage\app\public" /E /XF .gitignore /R:1 /W:1 /NP /NFL /NDL | Out-Null; "$a -> código $LASTEXITCODE" }
+```
+
+Un código **menor que 8** es correcto.
+
+### 2.6 Pendiente antes de la ventana
+
+- [ ] **`stock`**: de quién es, su repositorio y su base de datos. Si usa la MariaDB de este XAMPP, su base va en el volcado (paso 3.1) y hay que instalarla en `C:\mediterranea\stock` como las otras dos.
+- [ ] **HTTPS**: si alguien entra por `https://`. Si no, comentar `Include conf/extra/httpd-ssl.conf` en el `httpd.conf` nuevo (paso 1.2).
+- [ ] `desplegar.cmd historias -Ensayo` y `desplegar.cmd intervenciones -Ensayo` llegan a *Qué va a entrar* sin errores (no tocan nada).
+- [ ] Copia de las dos `.env` antiguas fuera del servidor (paso 0.6).
+
+---
+
+## Fase 3. Ventana de pruebas (fuera de horario)
+
+**Mientras dura, la clínica no tiene las apps.** Calcular unas dos horas. Se prueba sobre una **copia** de las bases: lo que se haga en las pruebas se descarta. Al terminar: **volver al XAMPP antiguo** o **seguir con el cambio** (fase 4) en la misma ventana, como en Belladona.
+
+Tener a mano la contraseña de `root` de la MariaDB antigua: es la de las `.env` y tiene que ser la misma en la nueva.
+
+### 3.1 Parar el XAMPP antiguo y sacar la copia
+
+En PowerShell como administrador:
+
+1. Parar el Apache antiguo (desde aquí nadie entra):
+   ```powershell
+   Stop-Service Apache2.4
+   ```
+2. Ver qué bases hay, para no dejarse ninguna (por ejemplo, la de `stock`):
+   ```powershell
+   & C:\xampp\mysql\bin\mysql.exe -u root -p -h 127.0.0.1 -P 3306 -e "SHOW DATABASES"
+   ```
+3. Volcado, con la MariaDB antigua en marcha. Añadir a `--databases` las bases que haya además de las del sistema (`information_schema`, `mysql`, `performance_schema`, `phpmyadmin`, `test`):
+   ```powershell
+   New-Item -ItemType Directory -Force C:\migracion | Out-Null; & C:\xampp\mysql\bin\mysqldump.exe -u root -p -h 127.0.0.1 -P 3306 --single-transaction --routines --events --default-character-set=utf8mb4 --databases historias intervenciones --result-file=C:\migracion\ensayo.sql; "Resultado: $LASTEXITCODE"
+   ```
+   **Nunca dentro de `C:\mediterranea` ni de `C:\xampp\htdocs`**: tiene datos de pacientes.
+4. Parar la MariaDB antigua:
+   ```powershell
+   Stop-Service mysql
+   ```
+5. Copiar lo nuevo de los archivos subidos: el `robocopy` del paso 2.3.
+
+### 3.2 Arrancar el XAMPP nuevo y poner la contraseña de root
+
+Abrir el panel nuevo (`C:\xampp84\xampp-control.exe`) y pulsar *Start* en MySQL y en Apache, **sin marcar *Service***.
+
+La primera vez, `root` no tiene contraseña:
+
+```powershell
+& C:\xampp84\mysql\bin\mysql.exe -u root -h 127.0.0.1 -P 3306
+```
+
+```sql
+SELECT user, host FROM mysql.user;
+ALTER USER 'root'@'localhost' IDENTIFIED BY '<contraseña root>';
+ALTER USER 'root'@'127.0.0.1' IDENTIFIED BY '<contraseña root>';
+ALTER USER 'root'@'::1' IDENTIFIED BY '<contraseña root>';
+```
+
+Un `ALTER USER` por cada `root` que salga. **Exactamente la contraseña de `root` en la MariaDB antigua**, que es la de las `.env`.
+
+### 3.3 Cargar la copia
+
+Si es una segunda ventana, borrar antes las bases de la anterior. Después:
+
+```powershell
+& C:\xampp84\mysql\bin\mysql.exe -u root -p -h 127.0.0.1 -P 3306 --default-character-set=utf8mb4 -e "source C:/migracion/ensayo.sql"; "Resultado: $LASTEXITCODE"
+```
+
+`Resultado: 0` indica que se cargó sin errores.
+
+### 3.4 Desplegar: migraciones y cachés
+
+```powershell
+C:\mediterranea_despliegue\desplegar.cmd historias
+```
+
+Lo mismo con `intervenciones`. En cada app tienen que salir pendientes **exactamente dos** migraciones; si sale alguna más, parar:
+
+| Migración | Qué hace |
+|---|---|
+| `2026_12_01_000000_auditoria_y_papelera` | Amplía o crea `activity_log`, crea `auditoria_purgas`, añade `deleted_at` a las tablas de la papelera y crea los permisos de auditoría y papelera. No borra ni cambia datos |
+| `2026_12_16_000000_quita_permiso_migraciones` | Borra el permiso `migraciones.view`, que no tiene ningún rol ni usuario (S10) |
+
+El script hace una copia de la base antes de migrar (pide `migrar`), vacía la caché (los permisos van en caché), rehace `config:cache` y `view:cache` y comprueba que la app responde. **No usar `php artisan route:cache`** (la raíz da 405; se arregla con `route:clear`).
+
+### 3.5 Pruebas (`http://172.26.0.200/...`)
+
+#### Antes que nada: la `APP_KEY`
+
+- [ ] **Abrir en intervenciones una paciente antigua: se tiene que leer su nombre.** Si sale ilegible o da error, no guardar nada y revisar la `APP_KEY` de la `.env`.
+
+#### Funcionalidad
+
+- [ ] Entrar en las dos apps a la vez desde el mismo navegador: no se cierra la sesión de ninguna ni sale el error 419.
+- [ ] Historias: agenda (crear, mover y editar una cita) y una consulta.
+- [ ] Intervenciones: listado, una intervención completa, anamnesis, ecografía (se ven las imágenes) y revisión.
+- [ ] Descargar un archivo antiguo y subir uno nuevo.
+- [ ] Generar un informe PDF.
+- [ ] Las pruebas manuales de la sección 5 de `REVISION.md`.
+- [ ] Auditoría y papelera: dar los permisos a un rol (la migración no se los da a nadie) y comprobar que se registran los cambios.
+- [ ] Revisar `_laravel\storage\logs\laravel-AAAA-MM-DD.log` de cada app.
+
+#### Seguridad (desde otro PC)
+
+- [ ] `/historias/.git/config`, `/intervenciones/poblaciones.csv` y `/historias/storage/files/` → 404.
+- [ ] `/historias/_laravel/.env` y `/historias/_laravel/composer.json` → 403.
+- [ ] `/phpmyadmin` → 403.
+- [ ] Un error de la aplicación no muestra el detalle técnico.
+
+#### Script de despliegue
+
+- [ ] La copia de `C:\mediterranea_despliegue\copias\` termina con `-- Dump completed`.
+- [ ] `C:\xampp84\php\php.exe artisan migrate:status` en `_laravel` muestra todas como `Ran`.
+- [ ] `logs\despliegues.log` anota `ok, con migraciones`.
+
+### 3.6 Terminar la ventana
+
+**A. Volver al XAMPP antiguo** (el cambio, otro día): en el panel nuevo, *Stop* en Apache y MySQL, cerrar el panel y, en PowerShell como administrador:
+
+```powershell
+Start-Service mysql; Start-Service Apache2.4
+```
+
+Comprobar desde un PC que las dos apps antiguas funcionan.
+
+**B. Seguir con el cambio:** fase 4. Como nadie ha trabajado desde el volcado del paso 3.1, `ensayo.sql` sirve de volcado final.
+
+---
+
+## Fase 4. Día del cambio
+
+### 4.1 Volcado final (si es otro día que la ventana)
+
+Avisar a los usuarios y repetir el paso 3.1 guardando el volcado como `C:\migracion\final.sql`. Este fichero se guarda: es el estado justo antes del cambio.
+
+### 4.2 Mantenimiento y datos definitivos
+
+1. Mantenimiento en las dos apps (no necesita la base):
+   ```powershell
+   foreach ($a in 'historias','intervenciones') { & C:\xampp84\php\php.exe "C:\mediterranea\$a\_laravel\artisan" down --render=errors::503 }
+   ```
+2. Si el XAMPP nuevo no está arrancado: *Start* en MySQL y Apache desde el panel nuevo.
+3. Sustituir las bases de las pruebas (la contraseña de `root` se mantiene):
+   ```powershell
+   & C:\xampp84\mysql\bin\mysql.exe -u root -p -h 127.0.0.1 -P 3306 -e "DROP DATABASE historias; DROP DATABASE intervenciones;"
+   & C:\xampp84\mysql\bin\mysql.exe -u root -p -h 127.0.0.1 -P 3306 --default-character-set=utf8mb4 -e "source C:/migracion/final.sql"; "Resultado: $LASTEXITCODE"
+   ```
+4. Copiar lo nuevo de los archivos subidos (paso 2.3).
+
+### 4.3 Desplegar las dos apps
+
+Como en el paso 3.4. Y la comprobación de la `APP_KEY` del paso 3.5 **antes de dejar entrar a nadie**.
+
+### 4.4 Servicios de Windows
+
+1. Quitar los servicios antiguos (los programas y los datos de `C:\xampp` quedan intactos):
+   ```powershell
+   sc.exe delete Apache2.4; sc.exe delete mysql
+   ```
+   No hay tarea programada que abra el panel antiguo (comprobado el 18/12).
+2. Abrir el panel nuevo **como administrador**, *Stop* en Apache y MySQL, marcar los dos en la columna *Service* y *Start*.
+3. Comprobar que apuntan a `C:\xampp84`, en *Auto* y en marcha:
+   ```powershell
+   Get-CimInstance Win32_Service | Where-Object PathName -match 'xampp' | Select-Object Name, State, StartMode, PathName
+   ```
+4. **Reiniciar el servidor** y comprobar que las apps responden sin hacer nada.
+
+### 4.5 Comprobaciones y cierre
+
+1. Desde un PC: entrar en las dos apps, abrir una paciente antigua y descargar un archivo. Repetir las comprobaciones de seguridad.
+2. En los equipos, Ctrl+F5 la primera vez. En los siguientes despliegues ya no hace falta (F36).
+3. `PATH` del sistema: cambiar `C:\xampp\php` por `C:\xampp84\php`, si está.
+4. Dar los permisos de auditoría y papelera a los roles que correspondan.
+5. Mover fuera del servidor o borrar `C:\xampp\htdocs\historias\mediterranea_historias.sql` (se descargaba por la web).
+
+## Después del cambio
+
+- [ ] Reinicio del servidor: los servicios arrancan solos y las dos apps responden.
+- [ ] Pruebas en el navegador desde un PC (paso 3.5), Ctrl+F5 la primera vez, y `/phpmyadmin` → 403.
+- [ ] Permisos de auditoría y papelera a los roles que correspondan (la migración no se los da a nadie).
+- [ ] **`stock`**: era una app Laravel 12 que no funcionaba con PHP 7.4 (error 500). Ya no se publica: preguntar de quién es e instalarla en `C:\mediterranea\stock` con el script si hace falta.
+- [ ] **HTTPS**: sigue activado en el Apache nuevo. Si nadie entra por `https://`, comentar `Include conf/extra/httpd-ssl.conf` y reiniciar Apache.
+- [ ] `C:\xampp\htdocs\historias\mediterranea_historias.sql` (2023): ya no se publica, pero tiene que salir del servidor o borrarse.
+- [ ] S8: buscar en `C:\xampp\htdocs\intervenciones\_laravel\storage\app` el CSV con las pacientes descifradas (`intervenciones_pacientes.csv`) y `_laravel\exportar_intervenciones.php`. Borrarlos si están.
+- [ ] `PATH` del sistema: cambiar `C:\xampp\php` por `C:\xampp84\php`, si está.
+- [ ] Avisar al administrador: el firewall de Windows está desactivado y no hay copias automáticas de las bases.
+- [ ] Borrar `C:\migracion` cuando la clínica lleve unos días trabajando con normalidad (tiene datos de pacientes).
+- [ ] Borrar `C:\xampp` pasadas unas semanas sin problemas.
+
+## Vuelta atrás
+
+Si algo grave falla después del cambio. En PowerShell como administrador:
+
+```powershell
+Stop-Service Apache2.4, mysql; sc.exe delete Apache2.4; sc.exe delete mysql
+& C:\xampp\apache\bin\httpd.exe -k install -n Apache2.4; & C:\xampp\mysql\bin\mysqld.exe --install mysql --defaults-file=C:\xampp\mysql\bin\my.ini
+sc.exe config Apache2.4 start= auto; sc.exe config mysql start= auto; Start-Service mysql; Start-Service Apache2.4
+```
+
+Comprobar con el `Get-CimInstance` del paso 4.4 que apuntan a `C:\xampp`. La base antigua está como quedó en el volcado final. **Lo grabado en la versión nueva después del cambio se pierde**: decidirlo el primer día. **No usar `migrate:rollback`**: borra la auditoría.
+
+No borrar `C:\xampp` hasta pasadas unas semanas sin problemas.
