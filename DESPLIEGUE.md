@@ -547,9 +547,9 @@ Redactado el 19/12/2026. App de almacén de la clínica, hecha por Hilts17 del 1
 
 ### Antes de instalar
 
-- [ ] **`.htaccess` de la raíz, en el repositorio.** Es el de antes de la revisión: no tiene `Options -Indexes` ni las reglas que devuelven 404 para `.git`, `.env`, `*.sql`, `*.csv`… y para `storage/files` (S2 y S3; en historias e intervenciones, commit `d4eea0b`/`4a7ceba`). Como el script clona el repositorio con su `.git` dentro de la carpeta que publica Apache, **`/stock/.git/config` se podría descargar**. Hay que traer el de historias antes de instalar. El de `_laravel` deja pasar a `127.0.0.1`; el de historias no hace excepciones. **19/12: copiados en local los dos de historias, idénticos (pendiente de commit y push a `MEDITERRANEA_stock`).** Comprobado que no bloquean nada que use `stock`: no adjunta archivos a fichas, solo avatares (`storage/users`, públicos). Los tests de historias que los cubren (`CacheDelNavegadorTest`, `SubidaDeArchivosTest`) no se han traído: el segundo prueba también la validación de la subida (S2), que `stock` no tiene en `FilesController`; va con la revisión del código.
-- [ ] **Revisión del código.** No se ha revisado como historias e intervenciones. Viene de una copia de `GINECENTER_citas` del 10/12, pero por el `.htaccess` no lleva todas las correcciones de seguridad de Ginecenter: comprobar al menos sus S1 a S9 (Ginecenter, `REVISION.md`) y pasar los tests de la app en local. Visto el 19/12: a `FilesController` le falta la validación de la subida (S2 de Ginecenter: extensiones prohibidas y modelos permitidos). El `.htaccess` nuevo evita que un fichero subido se ejecute, pero no que se suba.
-- [ ] **Primer usuario: preguntar a Hilts17 cómo se crea.** Ni las migraciones ni `DatabaseSeeder` crean usuarios, y `DatosDePruebaSeeder` se niega a ejecutarse en producción. Sin un superadministrador nadie puede entrar, ni dar de alta a los demás, ni cargar el inventario (el importador pide un usuario).
+- [x] **`.htaccess` de la raíz, en el repositorio.** Commit `e5752cf`, subido el 19/12 (S1 de `REVISION-stock.md`). Es el de antes de la revisión: no tiene `Options -Indexes` ni las reglas que devuelven 404 para `.git`, `.env`, `*.sql`, `*.csv`… y para `storage/files` (S2 y S3; en historias e intervenciones, commit `d4eea0b`/`4a7ceba`). Como el script clona el repositorio con su `.git` dentro de la carpeta que publica Apache, **`/stock/.git/config` se podría descargar**. Hay que traer el de historias antes de instalar. El de `_laravel` deja pasar a `127.0.0.1`; el de historias no hace excepciones. **19/12: copiados en local los dos de historias, idénticos (pendiente de commit y push a `MEDITERRANEA_stock`).** Comprobado que no bloquean nada que use `stock`: no adjunta archivos a fichas, solo avatares (`storage/users`, públicos). Los tests de historias que los cubren (`CacheDelNavegadorTest`, `SubidaDeArchivosTest`) no se han traído: el segundo prueba también la validación de la subida (S2), que `stock` no tiene en `FilesController`; va con la revisión del código.
+- [ ] **Revisión del código.** **Hecha el 19/12: `REVISION-stock.md`.** Antes de instalar hay que corregir S2 a S5, F1 y F2 (sección 5). Viene de una copia de `GINECENTER_citas` del 10/12, pero por el `.htaccess` no lleva todas las correcciones de seguridad de Ginecenter: comprobar al menos sus S1 a S9 (Ginecenter, `REVISION.md`) y pasar los tests de la app en local. Visto el 19/12: a `FilesController` le falta la validación de la subida (S2 de Ginecenter: extensiones prohibidas y modelos permitidos). El `.htaccess` nuevo evita que un fichero subido se ejecute, pero no que se suba.
+- [x] **Primer usuario.** Ni las migraciones ni `DatabaseSeeder` crean usuarios, y `DatosDePruebaSeeder` se niega a ejecutarse en producción. **Decisión del 19/12: se crea con `tinker` en el paso 8** (F2 de `REVISION-stock.md`).
 - [ ] **Excel del inventario inicial:** quién lo tiene y si está completo (hoja `Inventario`).
 - [ ] Hilts17 tiene que añadir la clave de despliegue en el repositorio (el script la genera y dice dónde), sin escritura, como en las otras dos.
 
@@ -600,14 +600,22 @@ En PowerShell como administrador, con el usuario `Administrador`. La clínica pu
    & C:\xampp84\php\php.exe artisan db:seed --force; & C:\xampp84\php\php.exe artisan cache:clear
    ```
    **No ejecutar `DatosDePruebaSeeder`**: crea usuarios y datos de prueba.
-8. **Primer usuario**: como diga Hilts17 (ver *Antes de instalar*). Tiene que ser superadministrador. Los demás usuarios y sus roles los da de alta la clínica desde la app.
+8. **Primer usuario**, con `tinker` (decisión del 19/12). Será superadministrador: con él la clínica da de alta a los demás usuarios y sus roles desde la app. En `C:\mediterranea\stock\_laravel`:
+   ```powershell
+   & C:\xampp84\php\php.exe artisan tinker
+   ```
+   Y dentro de `tinker`, una línea, con los datos reales:
+   ```php
+   $u = new App\Models\User; $u->name = '<nombre>'; $u->email = '<correo>'; $u->password = bcrypt('<contraseña>'); $u->super_admin = true; $u->save();
+   ```
+   Tiene que responder `= true`. Salir con `exit`. La contraseña, de momento, solo con letras y números (F5 de `REVISION-stock.md`). `tinker` guarda lo escrito en su historial, en el perfil del usuario de Windows: **cambiar la contraseña desde «Mi perfil» la primera vez que se entre**. Comprobado en local con los tests: el usuario entra y ve la intranet, los usuarios y las existencias.
 9. **Inventario inicial**: dejar el Excel fuera de `C:\mediterranea` y probar primero con `--simular`, que lo hace todo, enseña el informe y lo deshace:
    ```powershell
    & C:\xampp84\php\php.exe artisan stock:importar-inventario "C:\<carpeta>\<Excel>.xlsx" --usuario=<correo del primer usuario> --simular
    ```
    Si el informe está bien, repetirlo sin `--simular`. Después, borrar el Excel del servidor si no hace falta.
 10. **Comprobaciones**, desde un PC:
-    - Entrar en `http://172.26.0.200/stock` con el primer usuario.
+    - `http://172.26.0.200/stock` muestra la pantalla de entrada (F1 de `REVISION-stock.md`); «Entrar» lleva al login. Entrar con el primer usuario.
     - Con `stock` abierta, entrar en historias e intervenciones en el mismo navegador: no se cierra ninguna sesión ni sale el error 419.
     - `/stock/.git/config` → 404 y `/stock/_laravel/.env` → 403.
     - Revisar `_laravel\storage\logs\laravel-AAAA-MM-DD.log`.

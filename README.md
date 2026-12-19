@@ -6,6 +6,7 @@ Documentación de las dos aplicaciones Laravel de MEDITERRÁNEA (historias e int
 |---|---|
 | `REVISION.md` | Revisión del código de las dos apps antes del paso a Laravel 12 (diciembre de 2026): hallazgos de datos clínicos, funcionalidad, seguridad y despliegue (F1, S1, D1...), qué se corrigió y en qué commit, pruebas (sección 5) y pasos del despliegue (sección 6) |
 | `DESPLIEGUE.md` | Paso a XAMPP 8.4 y Laravel 12, a partir del de Belladona (desplegado el 19/12/2026), pendientes, mejoras previstas e instalación de `stock` |
+| `REVISION-stock.md` | Revisión del código de `stock` (19/12/2026), antes de instalarla: hallazgos S, F y D, lo revisado sin fallos y orden propuesto |
 | `desplegar.ps1` | El script de despliegue de Belladona con los nombres de aquí (18/12/2026): instala las apps clonando de GitHub y las despliega con copia de la base antes de migrar. Va en `C:\mediterranea_despliegue`, **fuera** de `C:\mediterranea` |
 | `desplegar.cmd` | Lanzador para doble clic. Admite los mismos parámetros que el `.ps1` |
 
