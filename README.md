@@ -16,7 +16,7 @@ Documentación de las dos aplicaciones Laravel de MEDITERRÁNEA (historias e int
 |---|---|---|
 | historias (**H**) | `historias` | `Hilts17/MEDITERRANEA_historias` |
 | intervenciones (**I**) | `intervenciones` | `Hilts17/MEDITERRANEA_intervenciones` |
-| stock | `stock` | `Hilts17/MEDITERRANEA_stock`. App nueva de almacén, **sin instalar todavía**: pasos en `DESPLIEGUE.md`, *Instalar `stock` (app nueva)* |
+| stock | `stock` | `Hilts17/MEDITERRANEA_stock`. App nueva de almacén, **instalada el 21/12/2026** (falta el inventario inicial): pasos en `DESPLIEGUE.md`, *Instalar `stock` (app nueva)* |
 
 Se despliega siempre la rama `main` de cada repositorio.
 

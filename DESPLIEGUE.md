@@ -17,7 +17,7 @@ Fecha: 17/12/2026. Procedimiento para pasar las dos aplicaciones de MEDITERRÁNE
 | 9 | `APP_KEY` y pruebas | 3.5 |
 | 10 | Quitar los servicios antiguos e instalar los nuevos desde el panel | 4.4 |
 
-**Pendiente:** el reinicio de comprobación del paso 4.4, las pruebas en el navegador desde un PC, lo del apartado *Después del cambio* y `stock` (sigue en `C:\xampp\htdocs\stock`, que ya no publica nadie).
+**Pendiente:** el reinicio de comprobación del paso 4.4, las pruebas en el navegador desde un PC, lo del apartado *Después del cambio* y el inventario inicial de `stock` (instalada el 21/12: *Instalar `stock` (app nueva)*, paso 9).
 
 ## Lo aprendido en Ginecenter y Belladona
 
@@ -516,7 +516,7 @@ Como en el paso 3.4. Y la comprobación de la `APP_KEY` del paso 3.5 **antes de 
 - [ ] Reinicio del servidor: los servicios arrancan solos y las dos apps responden.
 - [ ] Pruebas en el navegador desde un PC (paso 3.5), Ctrl+F5 la primera vez, y `/phpmyadmin` → 403.
 - [ ] Permisos de auditoría y papelera a los roles que correspondan (la migración no se los da a nadie).
-- [ ] **`stock`**: era una app Laravel 12 que no funcionaba con PHP 7.4 (error 500). Ya no se publica: preguntar de quién es e instalarla en `C:\mediterranea\stock` con el script si hace falta. **19/12: es una app nueva de la clínica que hay que desplegar aquí. Pasos en *Instalar `stock` (app nueva)*.**
+- [x] **`stock`**: era una app Laravel 12 que no funcionaba con PHP 7.4 (error 500). Ya no se publica: preguntar de quién es e instalarla en `C:\mediterranea\stock` con el script si hace falta. **19/12: es una app nueva de la clínica que hay que desplegar aquí. Pasos en *Instalar `stock` (app nueva)*.** **21/12: instalada en `C:\mediterranea\stock`; falta el inventario inicial (paso 9).**
 - [x] **HTTPS**: sigue activado en el Apache nuevo. Si nadie entra por `https://`, comentar `Include conf/extra/httpd-ssl.conf` y reiniciar Apache. **19/12: nadie entra por `https://`. Pasa a *Mejoras para más adelante*.**
 - [x] `C:\xampp\htdocs\historias\mediterranea_historias.sql` (2023): ya no se publica, pero tiene que salir del servidor o borrarse. **Borrado el 19/12.** Era estructura y configuración (permisos, roles, ajustes, maestras) y 4 usuarios; ninguna paciente. En `C:\xampp\htdocs\historias\updates\` quedan seis `script*.sql` de 2024 y 2025, fuera del repositorio: solo `ALTER`, sin datos. Se van con `C:\xampp`.
 - [x] S8: buscar en `C:\xampp\htdocs\intervenciones\_laravel\storage\app` el CSV con las pacientes descifradas (`intervenciones_pacientes.csv`) y `_laravel\exportar_intervenciones.php`. Borrarlos si están. **19/12: estaban los dos (del 17/11/2026), solo en la carpeta antigua. Borrados.**
@@ -531,6 +531,7 @@ Anotadas el 19/12/2026 para hacerlas igual en Ginecenter, Belladona y Mediterrá
 
 - [ ] **HTTPS.** Hoy en las tres se entra solo por `http://`. Aquí el `httpd-ssl.conf` de XAMPP sigue activo en el 443, con el certificado de ejemplo, aunque nadie lo usa; en las otras dos está desactivado.
 - [ ] **Un usuario de base de datos para cada app**, en lugar de `root`: cada uno con permisos solo sobre su base, `DB_USERNAME`/`DB_PASSWORD` en cada `.env` y `config:cache` después. Aquí no hay paso preparado: usar el 3.4 del `DESPLIEGUE.md` de Belladona con los nombres de aquí.
+- [ ] **`desplegar.ps1` con una base vacía.** Al desplegar una app nueva, `migrate:status` responde «Migration table not found» y el script se para antes de migrar; hoy hay que lanzar antes `artisan migrate:install` (pasó al instalar `stock` en Mediterránea, 21/12/2026). Que el script lo detecte y cree él la tabla `migrations`. Mismo cambio en las tres clínicas.
 
 ## Instalar `stock` (app nueva)
 
@@ -551,11 +552,11 @@ Redactado el 19/12/2026. App de almacén de la clínica, hecha por Hilts17 del 1
 - [x] **Revisión del código.** Hecha el 19/12: `REVISION-stock.md`. Corregido todo lo que había que hacer antes de instalar (S1 a S5, F1; F2 con `tinker`) y, después, S6, F3 a F7, D2, D3 y los menores. Batería completa en local con PHP 8.3: 598 pruebas sin fallos (tras S6 a D3). Queda lo común a todas las apps: S7, los `die()` y las tipografías de Google.
 - [x] **Primer usuario.** Ni las migraciones ni `DatabaseSeeder` crean usuarios, y `DatosDePruebaSeeder` se niega a ejecutarse en producción. **Decisión del 19/12: se crea con `tinker` en el paso 8** (F2 de `REVISION-stock.md`).
 - [ ] **Excel del inventario inicial:** quién lo tiene y si está completo (hoja `Inventario`).
-- [ ] Hilts17 tiene que añadir la clave de despliegue en el repositorio (el script la genera y dice dónde), sin escritura, como en las otras dos. **20/12: esperando a que la añada (paso 2).**
+- [x] Hilts17 tiene que añadir la clave de despliegue en el repositorio (el script la genera y dice dónde), sin escritura, como en las otras dos. **21/12: añadida; instalación hecha (paso 2).**
 
 ### Pasos en el servidor
 
-**Estado (20/12):** paso 1 hecho (base `stock` creada, vacía). Paso 2 a la espera de la clave de despliegue; los pasos 3 a 10 dependen de él.
+**Estado (21/12):** instalada. Pasos 1 a 8 y 10 hechos: la app responde en `http://172.26.0.200/stock`, `.git` da 404 y la `.env` 403, sin errores en el log; el primer usuario entra y la sesión no se cruza con las de historias e intervenciones. `db:seed` cargó 4 roles, 51 permisos, 9 ajustes y 2 almacenes. **Falta el paso 9** (inventario inicial), a la espera del Excel de la clínica. En el paso 6 hizo falta `migrate:install` antes del script (ver el paso).
 
 En PowerShell como administrador, con el usuario `Administrador`. La clínica puede seguir trabajando: no se para ninguna de las otras dos apps.
 
@@ -582,8 +583,9 @@ En PowerShell como administrador, con el usuario `Administrador`. La clínica pu
    & C:\xampp84\php\php.exe artisan key:generate --force
    ```
    Después, guardar una copia de la `.env` fuera del servidor, como las otras (paso 0.6). **La `APP_KEY` no se cambia nunca más.**
-6. **Desplegar**: comprueba la `.env`, aplica las migraciones y rehace las cachés.
+6. **Desplegar**: comprueba la `.env`, aplica las migraciones y rehace las cachés. Antes, crear la tabla `migrations` vacía: con la base vacía, el script se para en `migrate:status` («Migration table not found»; 21/12). En `C:\mediterranea\stock\_laravel`:
    ```powershell
+   & C:\xampp84\php\php.exe artisan migrate:install
    C:\mediterranea_despliegue\desplegar.cmd stock
    ```
    Tienen que salir pendientes **exactamente seis** migraciones, todas de creación de tablas:
